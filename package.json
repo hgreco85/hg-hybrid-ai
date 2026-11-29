@@ -1,8 +1,8 @@
 {
   "name": "hg-hybrid-ai",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Device-first AI assistant: Gemini Nano on-device with Firebase AI Logic cloud fallback",
+  "main": "src/main.js",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -11,7 +11,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "type": "commonjs",
   "dependencies": {
     "firebase": "^13.3.0",

@@ -1,3 +1,4 @@
+import { resolveAppCheck } from './app-check-config.mjs';
 import { initializeApp } from 'firebase/app';
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from 'firebase/ai';
@@ -13,19 +14,18 @@ const firebaseConfig = {
 
 export const firebaseApp = initializeApp(firebaseConfig);
 
-// App Check uses the real reCAPTCHA Enterprise provider for every origin, including localhost.
-// (No debug token is generated or required.)
-
-// Real reCAPTCHA Enterprise site key registered for this Firebase Hosting domain.
-// Set VITE_RECAPTCHA_ENTERPRISE_SITE_KEY (preferred) or VITE_RECAPTCHA_V3_SITE_KEY.
-const siteKey = import.meta.env.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY || import.meta.env.VITE_RECAPTCHA_V3_SITE_KEY;
-if (!siteKey) {
-  throw new Error('Missing VITE_RECAPTCHA_ENTERPRISE_SITE_KEY: configure App Check before running the app.');
-}
-initializeAppCheck(firebaseApp, {
-    provider: new ReCaptchaEnterpriseProvider(siteKey),
+// App Check uses the real reCAPTCHA Enterprise provider (no debug provider, no debug token).
+// The site key is public and is read from VITE_RECAPTCHA_ENTERPRISE_SITE_KEY (see .env.example).
+// A missing key is reported in the UI instead of crashing the page (see app-check-config.mjs).
+export const appCheckState = resolveAppCheck(import.meta.env);
+if (appCheckState.enabled) {
+  initializeAppCheck(firebaseApp, {
+    provider: new ReCaptchaEnterpriseProvider(appCheckState.siteKey),
     isTokenAutoRefreshEnabled: true,
-});
+  });
+} else {
+  console.warn(appCheckState.message);
+}
 
 const ai = getAI(firebaseApp, { backend: new GoogleAIBackend() });
 

@@ -1,4 +1,4 @@
-import { initDeviceModel, generate, model } from './firebase.js';
+import { initDeviceModel, generate, model, appCheckState } from './firebase.js';
 import { runOnDeviceInitialization } from './on-device-status.mjs';
 
 const statusEl = document.getElementById('status');
@@ -9,6 +9,11 @@ const imageEl = document.getElementById('image');
 const initBtn = document.getElementById('initBtn');
 const runBtn = document.getElementById('runBtn');
 const elapsedEl = document.getElementById('elapsed');
+const bannerEl = document.getElementById('config-banner');
+if (bannerEl && !appCheckState.enabled) {
+  bannerEl.textContent = appCheckState.message;
+  bannerEl.hidden = false;
+}
 document.querySelectorAll('[data-prompt]').forEach(button => {
   button.addEventListener('click', () => { promptEl.value = button.dataset.prompt; promptEl.focus(); });
 });

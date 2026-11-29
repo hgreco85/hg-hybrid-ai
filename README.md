@@ -1,64 +1,37 @@
-# HG Hybrid AI
+# HG Hybrid AI — private when possible, connected when needed
 
-A web demo of hybrid on-device/cloud generative AI using Firebase AI Logic.
+A device-first AI assistant for field and service teams. Prompts (and optional photos) are answered **on-device by Gemini Nano in Chrome** when the model is available, and **fall back to Gemini in the cloud through Firebase AI Logic** when it is not. The UI always shows which path actually answered, as reported by the SDK.
 
-## Live project
-
-- [Hosted demo](https://hg-hybrid-ai-2026.web.app/)
-- [Hackathon submission (Devpost)](https://devpost.com/software/hg-hybrid-ai)
-- [Public demo video (YouTube)](https://www.youtube.com/watch?v=ClVuAW-SP10) — approximately 112 seconds, English narration/captions
-- [Source code](https://github.com/hgreco85/hg-hybrid-ai)
-
-The project was submitted during the 2026 BuildHybridAI hackathon. The video is hosted on YouTube rather than checked into this repository.
+- **Live demo:** https://hg-hybrid-ai-2026.web.app/
+- **Video (≈2 min):** https://www.youtube.com/watch?v=ClVuAW-SP10
+- **Devpost:** https://devpost.com/software/hg-hybrid-ai
 
 ## What it does
+- One-tap example scenarios with fictional data (field report summary, empathetic customer message, action checklist), or any prompt plus an optional JPEG/PNG photo (≤5 MB).
+- `Initialize on-device model` requests Gemini Nano after a user gesture and reports real availability (`available`, `downloadable`, `downloading`, `unavailable`) instead of assuming success.
+- Every answer is labelled with the SDK-reported inference source (`on_device` / `in_cloud`) and response time.
 
-- Requests initialization of Chrome's on-device Gemini Nano model after user interaction.
-- Generates text from a prompt and optionally a JPEG/PNG image.
-- Configures Firebase AI Logic with `InferenceMode.PREFER_ON_DEVICE`, allowing cloud inference when device inference is unavailable.
-- Shows the inference source returned by the SDK, rather than assuming the selected mode from the button click.
-- Displays device-model readiness only when availability is reported as `available`; other availability states stay visible.
+## How it uses Firebase AI Logic
+- `getAI(app, { backend: new GoogleAIBackend() })` + `getGenerativeModel(ai, { mode: InferenceMode.PREFER_ON_DEVICE })`.
+- `initializeDeviceModel()` with download progress; `generateContent()` for text and multimodal input.
+- **App Check with reCAPTCHA Enterprise** protects the cloud path (no debug provider in the code). The public site key is read from `VITE_RECAPTCHA_ENTERPRISE_SITE_KEY`.
+- Deployed on Firebase Hosting.
 
-**Availability is environment-dependent.** Not every Chrome installation or device supports Gemini Nano. A successful cloud response does not establish that on-device inference was exercised.
+## Run locally
+```bash
+npm install
+cp .env.example .env   # public reCAPTCHA Enterprise site key; needed for the cloud path
+npm run dev
+```
+Without a `.env` the app still starts: a banner explains that the cloud fallback is disabled, and on-device inference works on supported Chrome builds. reCAPTCHA Enterprise keys are domain-restricted, so for cloud calls from your own origin use your own Firebase project and key.
 
-## Technology
+On-device inference requires a Chrome build and hardware that support Gemini Nano (Prompt API); availability varies by device.
 
-- Vite / JavaScript
-- Firebase AI Logic (Gemini Developer API backend; `PREFER_ON_DEVICE`)
-- Firebase App Check using `ReCaptchaEnterpriseProvider` (the current code requires a configured site key)
-- Firebase Hosting
-
-## Local development
-
-Prerequisites: Node.js 20+, a Firebase project configured for AI Logic, and a valid reCAPTCHA Enterprise site key registered for the intended origin. Supported Chrome/hardware is required to demonstrate on-device execution.
-
-1. Clone this repository and run `npm install`.
-2. Review the existing Firebase project configuration in `src/firebase.js` and use your own Firebase project/configuration if running an independent deployment.
-3. Set `VITE_RECAPTCHA_ENTERPRISE_SITE_KEY` in a local `.env` file using a key registered for the test origin. See `.env.example` for the variable name. Do not commit secrets or debug tokens.
-4. Run `npm run dev` and open the local address reported by Vite.
-5. Select **Initialize on-device model** and then generate a response. Inspect the SDK-reported inference source. If on-device inference is unsupported, the app may use cloud fallback.
-
-The current source uses reCAPTCHA Enterprise, **not** a debug App Check provider. The presence of an App Check integration in code does not independently prove console-side enforcement or production token configuration.
-
-## Testing and build
-
-- `npm test`
-- `npm run build`
-
-Historical submission evidence recorded in the [Competition Portfolio issue #1579](https://github.com/hgreco85/HG-Market-System/issues/1579) on November 13, 2026 reported 15/15 tests passing, a successful build, a production deployment, and demonstrations of SDK-reported `on_device` and `in_cloud` inference. These are **historical execution receipts**, not a claim that those tests were rerun for this documentation edit or that every browser can reproduce the on-device result.
-
-## Submission and verification notes
-
-The publicly available demo video shows the product, including the two inference paths, according to the November 13 submission receipt. Review the linked video and live deployment for the current externally visible version.
-
-Before any further release, re-check:
-- the exact build/test result and live behavior;
-- on-device inference on compatible Chrome/hardware and fallback on a browser without the device model;
-- App Check configuration and enforcement in Firebase Console, including the status of any old debug token;
-- whether the Devpost description accurately matches current source and demonstration.
-
-These checks are not automatically satisfied by this README update. No deployment or Devpost edit is part of this documentation-only proposal.
+## Tests and build
+```bash
+npm test        # node --test: on-device readiness + App Check configuration (20 tests)
+npm run build
+```
 
 ## License
-
-The repository includes an [MIT license](LICENSE). Note: `package.json` currently declares `ISC`; this metadata discrepancy should be reconciled in a separately reviewed change.
+MIT — see [LICENSE](LICENSE).
