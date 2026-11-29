@@ -17,3 +17,15 @@ export function resolveAppCheck(env = {}) {
       : 'Cloud fallback is not configured on this deployment (missing App Check site key). On-device inference still works.',
   };
 }
+
+/** Human-readable message for a failed generate() call (keeps the raw error in the console). */
+export function friendlyGenerateError(error) {
+  const msg = String(error?.message || error || '');
+  if (/app.?check/i.test(msg) || /\b401\b/.test(msg)) {
+    return 'Cloud fallback refused: this browser could not pass App Check (reCAPTCHA Enterprise). Try a regular, non-automated Chrome window, or use a Chrome build with the on-device model.';
+  }
+  if (/failed to fetch|network|offline/i.test(msg)) {
+    return 'No network: the cloud fallback is unreachable. On-device inference works offline once Gemini Nano is available.';
+  }
+  return 'Error: ' + msg;
+}

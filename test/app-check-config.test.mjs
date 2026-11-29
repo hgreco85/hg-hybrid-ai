@@ -27,3 +27,12 @@ test('firebase.js never throws on missing key and never uses a debug provider/to
   assert.ok(!/CustomProvider|ReCaptchaV3Provider\(['"]6LeIxAc/.test(src));
   assert.match(src, /ReCaptchaEnterpriseProvider\(appCheckState\.siteKey\)/);
 });
+import { friendlyGenerateError } from '../src/app-check-config.mjs';
+test('App Check 401 is explained, not dumped raw', () => {
+  const m = friendlyGenerateError(new Error('AI: Error fetching ...: [401 ] Firebase App Check token is invalid. (AI/fetch-error)'));
+  assert.match(m, /App Check/); assert.ok(!m.includes('fetch-error'));
+});
+test('network failure is explained; other errors keep their text', () => {
+  assert.match(friendlyGenerateError(new TypeError('Failed to fetch')), /No network/);
+  assert.equal(friendlyGenerateError(new Error('quota exceeded')), 'Error: quota exceeded');
+});

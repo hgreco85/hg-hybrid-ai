@@ -1,5 +1,6 @@
 import { initDeviceModel, generate, model, appCheckState } from './firebase.js';
 import { runOnDeviceInitialization } from './on-device-status.mjs';
+import { friendlyGenerateError } from './app-check-config.mjs';
 
 const statusEl = document.getElementById('status');
 const modeEl = document.getElementById('mode');
@@ -63,7 +64,7 @@ runBtn.addEventListener('click', async () => {
     if (mode !== 'unknown') setStatus('Done', 'ok');
   } catch (e) {
     console.error(e);
-    outputEl.textContent = 'Error: ' + e.message;
+    outputEl.textContent = friendlyGenerateError(e);
     setStatus('Failed', 'warn');
   } finally {
     runBtn.disabled = false;
